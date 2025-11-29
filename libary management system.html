@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Library Management System</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Library themed background and styling */
+    body {
+      background: linear-gradient(135deg, #2c1810 0%, #4a2c1a 25%, #6b3e2a 50%, #4a2c1a 75%, #2c1810 100%);
+      background-attachment: fixed;
+      position: relative;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="10" y="20" width="8" height="60" fill="%23654321" opacity="0.3"/><rect x="20" y="15" width="8" height="65" fill="%238B4513" opacity="0.3"/><rect x="30" y="25" width="8" height="55" fill="%23A0522D" opacity="0.3"/><rect x="40" y="18" width="8" height="62" fill="%23654321" opacity="0.3"/><rect x="50" y="22" width="8" height="58" fill="%23D2691E" opacity="0.3"/><rect x="60" y="16" width="8" height="64" fill="%23CD853F" opacity="0.3"/><rect x="70" y="24" width="8" height="56" fill="%23A0522D" opacity="0.3"/><rect x="80" y="19" width="8" height="61" fill="%238B4513" opacity="0.3"/></svg>'),
+        radial-gradient(circle at 20% 80%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(160, 82, 45, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(205, 133, 63, 0.05) 0%, transparent 50%);
+      background-size: 200px 200px, 800px 800px, 600px 600px, 400px 400px;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    /* Enhanced glass effect for library atmosphere */
+    .glass { 
+      background: rgba(255, 248, 240, 0.95); 
+      backdrop-filter: blur(10px); 
+      border: 1px solid rgba(139, 69, 19, 0.2);
+      box-shadow: 0 8px 32px rgba(139, 69, 19, 0.1);
+    }
+    
+    /* Page sections with warm library feel */
+    .page {
+      background: rgba(255, 248, 240, 0.98) !important;
+      border: 1px solid rgba(139, 69, 19, 0.15) !important;
+      box-shadow: 0 10px 40px rgba(139, 69, 19, 0.15) !important;
+    }
+    
+    /* Book spine decorations */
+    .book-decoration {
+      position: absolute;
+      width: 12px;
+      height: 80px;
+      background: linear-gradient(180deg, #8B4513 0%, #A0522D 50%, #654321 100%);
+      border-radius: 2px;
+      opacity: 0.6;
+    }
+    
+    .book-decoration:nth-child(1) { top: 10%; left: 5%; transform: rotate(-5deg); }
+    .book-decoration:nth-child(2) { top: 30%; right: 8%; transform: rotate(8deg); background: linear-gradient(180deg, #D2691E 0%, #CD853F 50%, #A0522D 100%); }
+    .book-decoration:nth-child(3) { bottom: 20%; left: 10%; transform: rotate(-12deg); height: 60px; }
+    .book-decoration:nth-child(4) { bottom: 40%; right: 15%; transform: rotate(15deg); height: 70px; background: linear-gradient(180deg, #654321 0%, #8B4513 50%, #A0522D 100%); }
+  </style>
+</head>
+<body class="text-slate-900 min-h-screen relative">
+  <!-- Decorative book spines -->
+  <div class="book-decoration"></div>
+  <div class="book-decoration"></div>
+  <div class="book-decoration"></div>
+  <div class="book-decoration"></div>
+
+  <div class="max-w-6xl mx-auto p-6">
+    <!-- Header / Navbar -->
+    <header class="glass shadow-md rounded-xl px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <div class="text-2xl">📚</div>
+        <div>
+          <div class="font-semibold text-lg">Library Management System</div>
+          <div class="text-sm text-slate-500">Demo SPA (Tailwind)</div>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-4 ml-8">
+          <a href="#home" class="nav-link text-sm text-slate-600 hover:underline">🏠 Home</a>
+          <a href="#suggestions" class="nav-link text-sm text-slate-600 hover:underline">📚 Books</a>
+          <a href="#cart" class="nav-link text-sm text-slate-600 hover:underline">🛒 Cart</a>
+          <a href="#subscription" class="nav-link text-sm text-slate-600 hover:underline">💳 Plans</a>
+          <a href="#settings" class="nav-link text-sm text-slate-600 hover:underline">⚙ Settings</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a id="accountLink" href="#login" class="text-sm text-slate-600 hover:underline">Login</a>
+        <button id="logoutBtn" class="hidden bg-slate-800 text-white text-sm px-3 py-1 rounded">Logout</button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="mt-6">
+      <!-- HOME -->
+      <section id="page-home" class="page rounded-2xl shadow-2xl p-8 relative overflow-hidden">
+        <div class="absolute top-4 right-4 text-6xl opacity-10">🏛</div>
+        <div class="absolute bottom-4 left-4 text-4xl opacity-10">📖</div>
+        
+        <div class="text-center mb-8">
+          <h1 class="text-4xl font-bold text-slate-800 mb-4">Welcome to Library</h1>
+          <p class="text-lg text-slate-600">Discover, borrow, and manage your favorite books</p>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8">
+          <a href="#suggestions" class="nav-card group">
+            <div class="text-center p-6 bg-white/80 backdrop-blur-sm rounded-xl border hover:bg-white/90 transition-all duration-200 shadow-md hover:shadow-lg">
+              <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">📚</div>
+              <h3 class="font-semibold text-slate-800">Browse Books</h3>
+              <p class="text-sm text-slate-600 mt-1">Discover new titles</p>
+            </div>
+          </a>
+          
+          <a href="#cart" class="nav-card group">
+            <div class="text-center p-6 bg-white/80 backdrop-blur-sm rounded-xl border hover:bg-white/90 transition-all duration-200 shadow-md hover:shadow-lg">
+              <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">🛒</div>
+              <h3 class="font-semibold text-slate-800">My Cart</h3>
+              <p class="text-sm text-slate-600 mt-1">Review selections</p>
+            </div>
+          </a>
+          
+          <a href="#subscription" class="nav-card group">
+            <div class="text-center p-6 bg-white/80 backdrop-blur-sm rounded-xl border hover:bg-white/90 transition-all duration-200 shadow-md hover:shadow-lg">
+              <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">💳</div>
+              <h3 class="font-semibold text-slate-800">Plans</h3>
+              <p class="text-sm text-slate-600 mt-1">Choose membership</p>
+            </div>
+          </a>
+          
+          <a href="#settings" class="nav-card group">
+            <div class="text-center p-6 bg-white/80 backdrop-blur-sm rounded-xl border hover:bg-white/90 transition-all duration-200 shadow-md hover:shadow-lg">
+              <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">⚙</div>
+              <h3 class="font-semibold text-slate-800">Settings</h3>
+              <p class="text-sm text-slate-600 mt-1">Manage account</p>
+            </div>
+          </a>
+        </div>
+        
+        <div class="mt-12 grid md:grid-cols-3 gap-6">
+          <div class="text-center p-6 bg-white/60 backdrop-blur-sm rounded-xl border">
+            <div class="text-3xl mb-3">📖</div>
+            <h4 class="font-semibold text-slate-800 mb-2">Vast Collection</h4>
+            <p class="text-sm text-slate-600">Access thousands of books across all genres</p>
+          </div>
+          
+          <div class="text-center p-6 bg-white/60 backdrop-blur-sm rounded-xl border">
+            <div class="text-3xl mb-3">⚡</div>
+            <h4 class="font-semibold text-slate-800 mb-2">Quick Access</h4>
+            <p class="text-sm text-slate-600">Find and borrow books instantly</p>
+          </div>
+          
+          <div class="text-center p-6 bg-white/60 backdrop-blur-sm rounded-xl border">
+            <div class="text-3xl mb-3">🎯</div>
+            <h4 class="font-semibold text-slate-800 mb-2">Personalized</h4>
+            <p class="text-sm text-slate-600">Get recommendations based on your interests</p>
+          </div>
+        </div>
+      </section>
+      <!-- LOGIN / CREATE -->
+      <section id="page-login" class="page rounded-2xl shadow-2xl p-8 relative overflow-hidden">
+        <div class="absolute top-4 right-4 text-6xl opacity-10">📖</div>
+        <div class="absolute bottom-4 left-4 text-4xl opacity-10">🏛</div>
+        <h2 id="loginTitle" class="text-2xl font-bold">Login</h2>
+        <p class="text-sm text-slate-500 mb-6">Access your library account to save books, subscriptions and resume cart.</p>
+
+        <div class="grid gap-4">
+          <div id="wrapName" class="hidden">
+            <label class="text-sm text-slate-600">Full name</label>
+            <input id="nameInput" class="mt-1 px-3 py-2 border rounded w-full" placeholder="Full name" />
+          </div>
+
+          <div>
+            <label class="text-sm text-slate-600">Email</label>
+            <input id="emailInput" class="mt-1 px-3 py-2 border rounded w-full" placeholder="you@example.com" />
+          </div>
+
+          <div>
+            <label class="text-sm text-slate-600">Password</label>
+            <input id="passwordInput" type="password" class="mt-1 px-3 py-2 border rounded w-full" placeholder="Password" />
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button id="submitAuth" class="bg-slate-800 text-white px-4 py-2 rounded">{/* label set in JS */}</button>
+            <button id="toggleCreate" class="text-sm text-slate-600 underline">Create account</button>
+            <div class="ml-auto text-sm text-slate-500">Demo: any credentials accepted</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUGGESTIONS -->
+      <section id="page-suggestions" class="page hidden rounded-2xl shadow-2xl p-6 relative overflow-hidden">
+        <div class="absolute top-4 right-4 text-5xl opacity-10">📚</div>
+        <div class="absolute bottom-4 left-4 text-3xl opacity-10">🔍</div>
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-semibold">Suggestions</h2>
+            <p class="text-sm text-slate-500">Recommended books</p>
+          </div>
+          <div class="w-full md:w-1/3">
+            <input id="searchBooks" class="px-3 py-2 border rounded w-full" placeholder="Search suggestions..." />
+          </div>
+        </div>
+
+        <div id="suggestionsList" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6"></div>
+      </section>
+
+      <!-- CART / RESUME -->
+      <section id="page-cart" class="page hidden rounded-2xl shadow-2xl p-6 relative overflow-hidden">
+        <div class="absolute top-4 right-4 text-5xl opacity-10">🛒</div>
+        <div class="absolute bottom-4 left-4 text-3xl opacity-10">📋</div>
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-semibold">Cart / Resume</h2>
+            <p class="text-sm text-slate-500">Books you've added</p>
+          </div>
+        </div>
+
+        <div id="cartList" class="mt-4 space-y-4"></div>
+
+        <div class="flex items-center justify-between mt-4">
+          <div id="cartCountText" class="text-sm text-slate-500">0 items</div>
+          <div>
+            <button id="checkoutBtn" class="bg-green-600 text-white px-4 py-2 rounded">Checkout</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBSCRIPTION -->
+      <section id="page-subscription" class="page hidden rounded-2xl shadow-2xl p-6 relative overflow-hidden">
+        <div class="absolute top-4 right-4 text-5xl opacity-10">💳</div>
+        <div class="absolute bottom-4 left-4 text-3xl opacity-10">⭐</div>
+        <h2 class="text-xl font-semibold">Subscription</h2>
+        <p class="text-sm text-slate-500">Choose a plan</p>
+
+        <div id="plansList" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="page-settings" class="page hidden rounded-2xl shadow-2xl p-6 relative overflow-hidden">
+        <div class="absolute top-4 right-4 text-5xl opacity-10">⚙</div>
+        <div class="absolute bottom-4 left-4 text-3xl opacity-10">👤</div>
+        <h2 class="text-xl font-semibold">Account Settings</h2>
+        <p class="text-sm text-slate-500">Manage your library account and preferences</p>
+
+        <!-- Profile Section -->
+        <div class="mt-6">
+          <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+            <span class="text-xl">👤</span> Profile Information
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <div class="text-sm text-slate-500">Display Name</div>
+              <div id="displayName" class="font-medium mt-2">—</div>
+              <button id="editName" class="mt-3 text-sm text-indigo-600 hover:underline">Edit</button>
+            </div>
+            
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <div class="text-sm text-slate-500">Email Address</div>
+              <div id="displayEmail" class="font-medium mt-2">—</div>
+              <button id="changeEmail" class="mt-3 text-sm text-indigo-600 hover:underline">Change</button>
+            </div>
+            
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <div class="text-sm text-slate-500">Phone Number</div>
+              <div id="displayPhone" class="font-medium mt-2">—</div>
+              <button id="changePhone" class="mt-3 text-sm text-indigo-600 hover:underline">Add/Change</button>
+            </div>
+            
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <div class="text-sm text-slate-500">Library Card ID</div>
+              <div id="displayCardId" class="font-medium mt-2 font-mono">—</div>
+              <div class="text-xs text-slate-400 mt-1">Auto-generated</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferences Section -->
+        <div class="mt-8">
+          <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+            <span class="text-xl">🔔</span> Notification Preferences
+          </h3>
+          <div class="space-y-4">
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-medium">Email Notifications</div>
+                  <div class="text-sm text-slate-500">Receive updates about due dates and new arrivals</div>
+                </div>
+                <input id="notifToggle" type="checkbox" class="h-4 w-4" />
+              </div>
+            </div>
+            
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-medium">SMS Reminders</div>
+                  <div class="text-sm text-slate-500">Get text reminders for due books</div>
+                </div>
+                <input id="smsToggle" type="checkbox" class="h-4 w-4" />
+              </div>
+            </div>
+            
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-medium">Weekly Newsletter</div>
+                  <div class="text-sm text-slate-500">Stay updated with library events and new books</div>
+                </div>
+                <input id="newsletterToggle" type="checkbox" class="h-4 w-4" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reading Preferences -->
+        <div class="mt-8">
+          <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+            <span class="text-xl">📚</span> Reading Preferences
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <div class="text-sm text-slate-500 mb-2">Preferred Genres</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2 py-1 bg-indigo-100 text-indigo-800 text-xs rounded">Fiction</span>
+                <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">Science</span>
+                <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">Technology</span>
+              </div>
+              <button id="editGenres" class="mt-3 text-sm text-indigo-600 hover:underline">Edit Preferences</button>
+            </div>
+            
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <div class="text-sm text-slate-500 mb-2">Reading Goal</div>
+              <div class="font-medium">12 books per year</div>
+              <div class="text-xs text-slate-400 mt-1">Progress: 8/12 books</div>
+              <button id="editGoal" class="mt-3 text-sm text-indigo-600 hover:underline">Update Goal</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy & Security -->
+        <div class="mt-8">
+          <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+            <span class="text-xl">🔒</span> Privacy & Security
+          </h3>
+          <div class="space-y-4">
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-medium">Profile Visibility</div>
+                  <div class="text-sm text-slate-500">Allow other members to see your reading activity</div>
+                </div>
+                <input id="profileVisibility" type="checkbox" class="h-4 w-4" />
+              </div>
+            </div>
+            
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <button id="changePassword" class="w-full text-left">
+                <div class="font-medium">Change Password</div>
+                <div class="text-sm text-slate-500">Update your account password</div>
+              </button>
+            </div>
+            
+            <div class="p-4 border rounded bg-white/80 backdrop-blur-sm">
+              <button id="downloadData" class="w-full text-left">
+                <div class="font-medium">Download My Data</div>
+                <div class="text-sm text-slate-500">Export your reading history and preferences</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account Actions -->
+        <div class="mt-8">
+          <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+            <span class="text-xl">⚠</span> Account Actions
+          </h3>
+          <div class="space-y-4">
+            <button id="deactivateAccount" class="w-full p-4 border border-orange-300 rounded bg-orange-50 text-orange-800 hover:bg-orange-100 transition-colors">
+              <div class="font-medium">Temporarily Deactivate Account</div>
+              <div class="text-sm">Pause your account while keeping your data</div>
+            </button>
+            
+            <button id="deleteAccount" class="w-full p-4 border border-red-300 rounded bg-red-50 text-red-800 hover:bg-red-100 transition-colors">
+              <div class="font-medium">Delete Account</div>
+              <div class="text-sm">Permanently remove your account and all data</div>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-6 text-center text-sm text-slate-500">© <span id="year"></span> Library Management System — Demo</footer>
+  </div>
+
+  <script>
+    /* ========= Data & storage helpers ========= */
+    const demoBooks = [
+      { id: 1, title: "Introduction to Algorithms", author: "Cormen et al.", category: "Computer Science" },
+      { id: 2, title: "Clean Code", author: "Robert C. Martin", category: "Software Engineering" },
+      { id: 3, title: "To Kill a Mockingbird", author: "Harper Lee", category: "Fiction" },
+      { id: 4, title: "Design Patterns", author: "Gamma et al.", category: "Architecture" },
+      { id: 5, title: "The Pragmatic Programmer", author: "Andrew Hunt", category: "Software" },
+      { id: 6, title: "Principles of Economics", author: "Gregory Mankiw", category: "Economics" }
+    ];
+
+    const plans = [
+      { id: 'basic', name: 'Basic', price: 'Free', features: ['Search books', 'Limited borrows'] },
+      { id: 'student', name: 'Student', price: '₹99/mo', features: ['Unlimited borrows','Discounts'] },
+      { id: 'pro', name: 'Pro', price: '₹199/mo', features: ['Unlimited borrows','Priority support','Offline access'] }
+    ];
+
+    function getStorage(){
+      return {
+        user: JSON.parse(localStorage.getItem('lms_user') || 'null'),
+        cart: JSON.parse(localStorage.getItem('lms_cart') || '[]'),
+        prefs: JSON.parse(localStorage.getItem('lms_prefs') || '{}')
+      };
+    }
+    function setUser(u){ localStorage.setItem('lms_user', JSON.stringify(u)); updateUI(); }
+    function setCart(c){ localStorage.setItem('lms_cart', JSON.stringify(c)); updateUI(); }
+    function setPrefs(p){ localStorage.setItem('lms_prefs', JSON.stringify(p)); updateUI(); }
+
+    /* ========= Page elements ========= */
+    const pages = {
+      home: document.getElementById('page-home'),
+      login: document.getElementById('page-login'),
+      suggestions: document.getElementById('page-suggestions'),
+      cart: document.getElementById('page-cart'),
+      subscription: document.getElementById('page-subscription'),
+      settings: document.getElementById('page-settings')
+    };
+
+    const navAccount = document.getElementById('accountLink');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const nameInput = document.getElementById('nameInput');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const submitAuth = document.getElementById('submitAuth');
+    const toggleCreate = document.getElementById('toggleCreate');
+    const loginTitle = document.getElementById('loginTitle');
+    const wrapName = document.getElementById('wrapName');
+
+    const suggestionsList = document.getElementById('suggestionsList');
+    const searchBooks = document.getElementById('searchBooks');
+
+    const cartList = document.getElementById('cartList');
+    const cartCountText = document.getElementById('cartCountText');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+
+    const plansList = document.getElementById('plansList');
+
+    const displayName = document.getElementById('displayName');
+    const displayEmail = document.getElementById('displayEmail');
+    const displayPhone = document.getElementById('displayPhone');
+    const displayCardId = document.getElementById('displayCardId');
+    const editName = document.getElementById('editName');
+    const changeEmail = document.getElementById('changeEmail');
+    const changePhone = document.getElementById('changePhone');
+    const notifToggle = document.getElementById('notifToggle');
+    const smsToggle = document.getElementById('smsToggle');
+    const newsletterToggle = document.getElementById('newsletterToggle');
+    const profileVisibility = document.getElementById('profileVisibility');
+    const editGenres = document.getElementById('editGenres');
+    const editGoal = document.getElementById('editGoal');
+    const changePassword = document.getElementById('changePassword');
+    const downloadData = document.getElementById('downloadData');
+    const deactivateAccount = document.getElementById('deactivateAccount');
+    const deleteAccount = document.getElementById('deleteAccount');
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ========= Router (hash-based) ========= */
+    function showPage(name){
+      const s = getStorage();
+      const protectedPages = ['suggestions','cart','subscription','settings'];
+      if(!s.user && protectedPages.includes(name)){
+        location.hash = '#login';
+        return;
+      }
+      
+      // Redirect to home if logged in and trying to access login
+      if(s.user && name === 'login'){
+        location.hash = '#home';
+        return;
+      }
+
+      Object.values(pages).forEach(el => el.classList.add('hidden'));
+      const page = pages[name] || (s.user ? pages.home : pages.login);
+      page.classList.remove('hidden');
+
+      // header active state (mobile nav not used here)
+      document.querySelectorAll('a.nav-link').forEach(a => {
+        a.classList.toggle('bg-emerald-50', a.getAttribute('href') === '#' + name);
+      });
+
+      // render per page
+      if(name === 'suggestions') renderSuggestions();
+      if(name === 'cart') renderCart();
+      if(name === 'subscription') renderPlans();
+      if(name === 'settings') renderSettings();
+      if(name === 'login') updateLoginForm();
+    }
+
+    window.addEventListener('hashchange', () => {
+      const s = getStorage();
+      const defaultPage = s.user ? 'home' : 'login';
+      showPage(location.hash.replace('#','') || defaultPage);
+    });
+    
+    // Initial page load
+    const s = getStorage();
+    const initialPage = s.user ? 'home' : 'login';
+    if(!location.hash) location.hash = '#' + initialPage; 
+    else showPage(location.hash.replace('#',''));
+
+    /* ========= Auth (demo) ========= */
+    let creating = false;
+    function refreshAuthUI(){
+      wrapName.classList.toggle('hidden', !creating);
+      loginTitle.textContent = creating ? 'Create account' : 'Login';
+      submitAuth.textContent = creating ? 'Create' : 'Login';
+      toggleCreate.textContent = creating ? 'Have an account? Login' : 'Create account';
+    }
+    refreshAuthUI();
+
+    toggleCreate.addEventListener('click', () => {
+      creating = !creating;
+      refreshAuthUI();
+    });
+
+    submitAuth.addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const pwd = passwordInput.value;
+
+      if(creating){
+        if(!name || !email || !pwd){ alert('Please fill all fields to create account.'); return; }
+        setUser({ name, email, prefs: {} });
+        alert('Account created — logged in (demo).');
+        location.hash = '#home';
+      } else {
+        if(!email || !pwd){ alert('Please enter email and password.'); return; }
+        setUser({ name: email.split('@')[0], email, prefs: {} });
+        alert('Logged in as ' + email);
+        location.hash = '#home';
+      }
+      passwordInput.value = '';
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('lms_user');
+      alert('Logged out (demo)');
+      showPage('login');
+      location.hash = '#login';
+    });
+
+    /* ========= Update UI state (header, cart count) ========= */
+    function updateUI(){
+      const s = getStorage();
+      if(s.user){
+        navAccount.textContent = s.user.name || 'Account';
+        navAccount.href = '#settings';
+        logoutBtn.classList.remove('hidden');
+      } else {
+        navAccount.textContent = 'Login';
+        navAccount.href = '#login';
+        logoutBtn.classList.add('hidden');
+      }
+
+      const count = (s.cart || []).length;
+      cartCountText.textContent = count + ' item' + (count !== 1 ? 's' : '');
+    }
+    updateUI();
+
+    /* ========= Suggestions rendering ========= */
+    function renderSuggestions(){
+      suggestionsList.innerHTML = '';
+      const q = (searchBooks.value || '').toLowerCase();
+      const filtered = demoBooks.filter(b => !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.category.toLowerCase().includes(q));
+      filtered.forEach(b => {
+        const card = document.createElement('div');
+        card.className = 'border rounded-lg p-4 flex flex-col bg-white/80 backdrop-blur-sm hover:bg-white/90 transition-all duration-200 shadow-md hover:shadow-lg';
+        card.innerHTML = `
+          <div class="font-semibold">${escapeHtml(b.title)}</div>
+          <div class="text-sm text-slate-500">${escapeHtml(b.author)}</div>
+          <div class="mt-3 flex items-center justify-between">
+            <div class="text-sm">${escapeHtml(b.category)}</div>
+            <div class="flex items-center gap-2">
+              <button data-id="${b.id}" class="add-btn bg-indigo-600 text-white text-sm px-3 py-1 rounded">Add</button>
+              <button data-id="${b.id}" class="details-btn text-sm border px-3 py-1 rounded">Details</button>
+            </div>
+          </div>
+        `;
+        suggestionsList.appendChild(card);
+      });
+
+      document.querySelectorAll('.add-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = Number(e.currentTarget.dataset.id);
+          addToCart(id);
+        });
+      });
+      document.querySelectorAll('.details-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = Number(e.currentTarget.dataset.id);
+          const book = demoBooks.find(x => x.id === id);
+          alert(book.title + "\\n\\nAuthor: " + book.author + "\\nCategory: " + book.category);
+        });
+      });
+    }
+
+    searchBooks.addEventListener('input', () => renderSuggestions());
+
+    /* ========= Cart ========= */
+    function addToCart(bookId){
+      const s = getStorage();
+      const exists = s.cart.find(x => x.id === bookId);
+      if(exists){ alert('Book already in cart'); return; }
+      const book = demoBooks.find(x => x.id === bookId);
+      const newCart = s.cart.concat([{ ...book, qty: 1 }]);
+      setCart(newCart);
+      alert('Added "' + book.title + '" to cart');
+      renderCart();
+    }
+
+    function renderCart(){
+      cartList.innerHTML = '';
+      const s = getStorage();
+      if(!s.cart || s.cart.length === 0){
+        cartList.innerHTML = '<div class="text-sm text-slate-500">No books in your cart. Go to Suggestions to add some.</div>';
+        updateUI();
+        return;
+      }
+      s.cart.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between border rounded p-3 bg-white/80 backdrop-blur-sm';
+        row.innerHTML = `
+          <div>
+            <div class="font-medium">${escapeHtml(item.title)}</div>
+            <div class="text-sm text-slate-500">${escapeHtml(item.author)}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button data-id="${item.id}" class="dec-btn px-3 py-1 border rounded">-</button>
+            <div class="w-8 text-center">${item.qty}</div>
+            <button data-id="${item.id}" class="inc-btn px-3 py-1 border rounded">+</button>
+            <button data-id="${item.id}" class="remove-btn px-3 py-1 text-red-600">Remove</button>
+          </div>
+        `;
+        cartList.appendChild(row);
+      });
+
+      // wire
+      document.querySelectorAll('.inc-btn').forEach(b => b.addEventListener('click', e => changeQty(Number(e.currentTarget.dataset.id), +1)));
+      document.querySelectorAll('.dec-btn').forEach(b => b.addEventListener('click', e => changeQty(Number(e.currentTarget.dataset.id), -1)));
+      document.querySelectorAll('.remove-btn').forEach(b => b.addEventListener('click', e => removeItem(Number(e.currentTarget.dataset.id))));
+
+      updateUI();
+    }
+
+    function changeQty(id, delta){
+      const s = getStorage();
+      const cart = s.cart.map(it => it.id === id ? { ...it, qty: Math.max(1, it.qty + delta) } : it);
+      setCart(cart);
+      renderCart();
+    }
+    function removeItem(id){
+      const s = getStorage();
+      const cart = s.cart.filter(it => it.id !== id);
+      setCart(cart);
+      renderCart();
+    }
+
+    checkoutBtn.addEventListener('click', () => {
+      const s = getStorage();
+      if(!s.cart || s.cart.length === 0){ alert('Cart is empty'); return; }
+      if(confirm('Proceed to checkout? (demo will just clear cart)')){
+        setCart([]);
+        alert('Checked out — demo complete');
+        location.hash = '#home';
+      }
+    });
+
+    /* ========= Plans ========= */
+    function renderPlans(){
+      plansList.innerHTML = '';
+      plans.forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'border rounded p-4 flex flex-col justify-between bg-white/80 backdrop-blur-sm hover:bg-white/90 transition-all duration-200 shadow-md hover:shadow-lg';
+        el.innerHTML = `
+          <div>
+            <div class="text-lg font-semibold">${escapeHtml(p.name)}</div>
+            <div class="text-2xl font-bold mt-2">${escapeHtml(p.price)}</div>
+            <ul class="mt-3 text-sm text-slate-600 list-disc pl-5">
+              ${p.features.map(f => '<li>' + escapeHtml(f) + '</li>').join('')}
+            </ul>
+          </div>
+          <div class="mt-4"><button data-id="${p.id}" class="choose-plan bg-indigo-600 text-white w-full py-2 rounded">Choose</button></div>
+        `;
+        plansList.appendChild(el);
+      });
+
+      document.querySelectorAll('.choose-plan').forEach(b => b.addEventListener('click', e => {
+        const id = e.currentTarget.dataset.id;
+        const plan = plans.find(x => x.id === id);
+        alert('Subscribed to ' + plan.name + ' (demo).');
+      }));
+    }
+
+    /* ========= Settings ========= */
+    editName.addEventListener('click', () => {
+      const s = getStorage();
+      const newName = prompt('Enter new display name', s.user?.name || '');
+      if(newName != null){
+        const u = s.user || {};
+        u.name = newName;
+        setUser(u);
+        alert('Name updated (demo).');
+        renderSettings();
+      }
+    });
+
+    changeEmail.addEventListener('click', () => {
+      const s = getStorage();
+      const newEmail = prompt('Enter new email', s.user?.email || '');
+      if(newEmail != null){
+        const u = s.user || {};
+        u.email = newEmail;
+        setUser(u);
+        alert('Email updated (demo).');
+        renderSettings();
+      }
+    });
+
+    changePhone.addEventListener('click', () => {
+      const s = getStorage();
+      const newPhone = prompt('Enter phone number', s.user?.phone || '');
+      if(newPhone != null){
+        const u = s.user || {};
+        u.phone = newPhone;
+        setUser(u);
+        alert('Phone number updated (demo).');
+        renderSettings();
+      }
+    });
+
+    // Notification toggles
+    notifToggle.addEventListener('change', () => savePreference('notifications', notifToggle.checked));
+    smsToggle.addEventListener('change', () => savePreference('sms', smsToggle.checked));
+    newsletterToggle.addEventListener('change', () => savePreference('newsletter', newsletterToggle.checked));
+    profileVisibility.addEventListener('change', () => savePreference('profileVisible', profileVisibility.checked));
+
+    function savePreference(key, value) {
+      const p = JSON.parse(localStorage.getItem('lms_prefs') || '{}');
+      p[key] = value;
+      setPrefs(p);
+      alert('Preference saved (demo).');
+    }
+
+    // Additional settings handlers
+    editGenres.addEventListener('click', () => {
+      alert('Genre preferences updated (demo). Available: Fiction, Non-fiction, Science, Technology, History, Biography.');
+    });
+
+    editGoal.addEventListener('click', () => {
+      const newGoal = prompt('Enter your yearly reading goal (number of books)', '12');
+      if(newGoal && !isNaN(newGoal)) {
+        alert(Reading goal updated to ${newGoal} books per year (demo).);
+      }
+    });
+
+    changePassword.addEventListener('click', () => {
+      const currentPwd = prompt('Enter current password');
+      if(currentPwd) {
+        const newPwd = prompt('Enter new password');
+        if(newPwd) {
+          alert('Password changed successfully (demo).');
+        }
+      }
+    });
+
+    downloadData.addEventListener('click', () => {
+      alert('Your data export has been prepared and will be emailed to you within 24 hours (demo).');
+    });
+
+    deactivateAccount.addEventListener('click', () => {
+      if(confirm('Are you sure you want to temporarily deactivate your account? You can reactivate it anytime by logging in.')) {
+        alert('Account deactivated (demo). You can reactivate by logging in again.');
+      }
+    });
+
+    deleteAccount.addEventListener('click', () => {
+      if(confirm('⚠ WARNING: This will permanently delete your account and all data. This action cannot be undone. Are you absolutely sure?')) {
+        if(confirm('Final confirmation: Type DELETE to confirm account deletion')) {
+          alert('Account deletion initiated (demo). You will receive a confirmation email.');
+        }
+      }
+    });
+
+    function renderSettings(){
+      const s = getStorage();
+      if(!s.user){
+        displayName.textContent = 'Please login';
+        displayEmail.textContent = '—';
+        displayPhone.textContent = '—';
+        displayCardId.textContent = '—';
+        notifToggle.checked = !!s.prefs.notifications;
+        smsToggle.checked = !!s.prefs.sms;
+        newsletterToggle.checked = !!s.prefs.newsletter;
+        profileVisibility.checked = !!s.prefs.profileVisible;
+        return;
+      }
+      displayName.textContent = s.user.name || '—';
+      displayEmail.textContent = s.user.email || '—';
+      displayPhone.textContent = s.user.phone || 'Not provided';
+      displayCardId.textContent = s.user.cardId || generateCardId();
+      notifToggle.checked = !!s.prefs.notifications;
+      smsToggle.checked = !!s.prefs.sms;
+      newsletterToggle.checked = !!s.prefs.newsletter;
+      profileVisibility.checked = !!s.prefs.profileVisible;
+    }
+
+    function generateCardId() {
+      const s = getStorage();
+      if(!s.user.cardId) {
+        const cardId = 'LIB' + Date.now().toString().slice(-6);
+        const u = s.user || {};
+        u.cardId = cardId;
+        setUser(u);
+        return cardId;
+      }
+      return s.user.cardId;
+    }
+
+    /* ========= Helpers / init ========= */
+    function updateLoginForm(){
+      const s = getStorage();
+      if(s.user){
+        nameInput.value = s.user.name || '';
+        emailInput.value = s.user.email || '';
+      } else {
+        nameInput.value = '';
+        emailInput.value = '';
+        passwordInput.value = '';
+      }
+      renderSettings();
+      renderSuggestions();
+      renderCart();
+    }
+
+    function escapeHtml(str){
+      if(!str && str !== 0) return '';
+      return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    }
+
+    // update UI when storage changes in another tab
+    window.addEventListener('storage', () => updateUI());
+
+    // ensure UI reflects current storage
+    updateUI();
+    updateLoginForm();
+  </script>
+</body>
+</html>
