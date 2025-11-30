@@ -87,7 +87,7 @@
           <a href="#suggestions" class="nav-link text-sm text-slate-600 hover:underline">📚 Books</a>
           <a href="#cart" class="nav-link text-sm text-slate-600 hover:underline">🛒 Cart</a>
           <a href="#subscription" class="nav-link text-sm text-slate-600 hover:underline">💳 Plans</a>
-          <a href="#settings" class="nav-link text-sm text-slate-600 hover:underline">⚙ Settings</a>
+          <a href="#settings" class="nav-link text-sm text-slate-600 hover:underline">⚙️ Settings</a>
         </nav>
       </div>
 
@@ -101,7 +101,7 @@
     <main class="mt-6">
       <!-- HOME -->
       <section id="page-home" class="page rounded-2xl shadow-2xl p-8 relative overflow-hidden">
-        <div class="absolute top-4 right-4 text-6xl opacity-10">🏛</div>
+        <div class="absolute top-4 right-4 text-6xl opacity-10">🏛️</div>
         <div class="absolute bottom-4 left-4 text-4xl opacity-10">📖</div>
         
         <div class="text-center mb-8">
@@ -136,7 +136,7 @@
           
           <a href="#settings" class="nav-card group">
             <div class="text-center p-6 bg-white/80 backdrop-blur-sm rounded-xl border hover:bg-white/90 transition-all duration-200 shadow-md hover:shadow-lg">
-              <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">⚙</div>
+              <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">⚙️</div>
               <h3 class="font-semibold text-slate-800">Settings</h3>
               <p class="text-sm text-slate-600 mt-1">Manage account</p>
             </div>
@@ -166,7 +166,7 @@
       <!-- LOGIN / CREATE -->
       <section id="page-login" class="page rounded-2xl shadow-2xl p-8 relative overflow-hidden">
         <div class="absolute top-4 right-4 text-6xl opacity-10">📖</div>
-        <div class="absolute bottom-4 left-4 text-4xl opacity-10">🏛</div>
+        <div class="absolute bottom-4 left-4 text-4xl opacity-10">🏛️</div>
         <h2 id="loginTitle" class="text-2xl font-bold">Login</h2>
         <p class="text-sm text-slate-500 mb-6">Access your library account to save books, subscriptions and resume cart.</p>
 
@@ -244,7 +244,7 @@
 
       <!-- SETTINGS -->
       <section id="page-settings" class="page hidden rounded-2xl shadow-2xl p-6 relative overflow-hidden">
-        <div class="absolute top-4 right-4 text-5xl opacity-10">⚙</div>
+        <div class="absolute top-4 right-4 text-5xl opacity-10">⚙️</div>
         <div class="absolute bottom-4 left-4 text-3xl opacity-10">👤</div>
         <h2 class="text-xl font-semibold">Account Settings</h2>
         <p class="text-sm text-slate-500">Manage your library account and preferences</p>
@@ -379,7 +379,7 @@
         <!-- Account Actions -->
         <div class="mt-8">
           <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
-            <span class="text-xl">⚠</span> Account Actions
+            <span class="text-xl">⚠️</span> Account Actions
           </h3>
           <div class="space-y-4">
             <button id="deactivateAccount" class="w-full p-4 border border-orange-300 rounded bg-orange-50 text-orange-800 hover:bg-orange-100 transition-colors">
@@ -772,7 +772,7 @@
     editGoal.addEventListener('click', () => {
       const newGoal = prompt('Enter your yearly reading goal (number of books)', '12');
       if(newGoal && !isNaN(newGoal)) {
-        alert(Reading goal updated to ${newGoal} books per year (demo).);
+        alert(`Reading goal updated to ${newGoal} books per year (demo).`);
       }
     });
 
@@ -797,7 +797,7 @@
     });
 
     deleteAccount.addEventListener('click', () => {
-      if(confirm('⚠ WARNING: This will permanently delete your account and all data. This action cannot be undone. Are you absolutely sure?')) {
+      if(confirm('⚠️ WARNING: This will permanently delete your account and all data. This action cannot be undone. Are you absolutely sure?')) {
         if(confirm('Final confirmation: Type DELETE to confirm account deletion')) {
           alert('Account deletion initiated (demo). You will receive a confirmation email.');
         }
